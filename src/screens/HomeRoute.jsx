@@ -1,17 +1,19 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
-import { useHome } from '@sepetakhq/storefront-kit/hooks/queries';
+import { useHome, useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
 import { qk } from '@sepetakhq/storefront-kit/api/queryKeys';
 import { serverNow } from '@sepetakhq/storefront-kit/api/client';
+import { rentalLine } from '@sepetakhq/storefront-kit/shared/format';
 
 import ProductCard from '../components/ProductCard.jsx';
 import { Tile } from '../components/Tile.jsx';
 import { Img, SIZES } from '../ui/Img.jsx';
 import { CountdownCells } from '../ui/Countdown.jsx';
 import { EmptyState, ErrorState, ProductGridSkeleton, Skeleton } from '../ui/states.jsx';
-import { bannerBg, initials, sectionText, showCountdown } from '../lib/copy.js';
+import { RENTALS_ID, bannerBg, initials, sectionText, showCountdown } from '../lib/copy.js';
 
 const wrap = { maxWidth: 1280, margin: '0 auto', padding: '0 20px' };
 const h2 = { fontSize: 24, fontWeight: 800, margin: 0, letterSpacing: '-0.3px' };
@@ -41,6 +43,7 @@ export default function HomeRoute() {
       {sections.map((sec, i) => (
         <Section key={sec.id ?? i} sec={sec} />
       ))}
+      <Rentals />
       <WhatsAppCta />
     </main>
   );
@@ -302,20 +305,75 @@ function WhatsAppCta() {
   );
 }
 
+/* --- rentals ----------------------------------------------------------- */
+
+/**
+ * The shop's rental items, after the merchant's sections, on the product
+ * card's frame. Each button is a plain link to the shop's booking page, on
+ * another host: no cart, no price logic. Nothing at all while there is
+ * nothing to book.
+ */
+export function Rentals() {
+  const { brand } = useConfig();
+  const items = useRentals().data?.items ?? [];
+  const ref = useRef(null);
+  const { hash } = useLocation();
+  // The header's link can arrive before this section has data; jump once it does.
+  useEffect(() => {
+    if (hash === `#${RENTALS_ID}` && items.length) ref.current?.scrollIntoView();
+  }, [hash, items.length]);
+  if (!items.length) return null;
+
+  const button = sectionText(brand.sections, 'rental_button');
+  return (
+    <section id={RENTALS_ID} ref={ref} style={{ ...wrap, padding: '40px 20px 0', scrollMarginTop: 130 }}>
+      <h2 style={h2}>{sectionText(brand.sections, 'rentals_title')}</h2>
+      <div className="product-grid" style={{ marginTop: 16 }}>
+        {items.map((it) => (
+          <article key={it.book_url} className="fm-card">
+            <Img
+              src={it.image}
+              srcSet={it.image_srcset}
+              sizes={SIZES.card}
+              width={it.image_width}
+              height={it.image_height}
+              alt=""
+              ratio="1/1"
+              fallback={<Tile label={it.name} size={26} />}
+            />
+            <div style={{ padding: '12px 14px 0' }}>
+              <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, lineHeight: 1.3 }}>{it.name}</h3>
+              {rentalLine(it) && <div style={{ marginTop: 8, fontSize: 14, fontWeight: 800, color: 'var(--fm-ink)' }}>{rentalLine(it)}</div>}
+            </div>
+            <div style={{ padding: '12px 14px 14px', marginTop: 'auto' }}>
+              <a href={it.book_url} className="fm-btn fm-btn-ghost" style={{ width: '100%', padding: '11px 12px', fontSize: 12.5, textAlign: 'center' }}>
+                {button}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* --- states ------------------------------------------------------------- */
 
 function EmptyHome() {
   return (
-    <div style={{ ...wrap, padding: '60px 20px' }}>
-      <EmptyState
-        title="Toko sedang disiapkan"
-        body="Belum ada bagian di halaman depan. Katalognya sudah bisa dilihat."
-        action={
-          <Link to="/katalog" className="fm-btn fm-btn-primary">
-            Lihat katalog
-          </Link>
-        }
-      />
+    <div>
+      <div style={{ ...wrap, padding: '60px 20px' }}>
+        <EmptyState
+          title="Toko sedang disiapkan"
+          body="Belum ada bagian di halaman depan. Katalognya sudah bisa dilihat."
+          action={
+            <Link to="/katalog" className="fm-btn fm-btn-primary">
+              Lihat katalog
+            </Link>
+          }
+        />
+      </div>
+      <Rentals />
     </div>
   );
 }

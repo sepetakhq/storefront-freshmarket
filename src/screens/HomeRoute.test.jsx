@@ -7,7 +7,8 @@ const config = { brand: { nav: [], heroImages: [], heroStats: [], sections: {} }
 vi.mock('@sepetakhq/storefront-kit/config/ConfigProvider', () => ({ useConfig: () => config }));
 
 const home = { data: { sections: [] }, isPending: false, isError: false };
-vi.mock('@sepetakhq/storefront-kit/hooks/queries', () => ({ useHome: () => home }));
+const rentals = { data: { book_url: '', items: [] } };
+vi.mock('@sepetakhq/storefront-kit/hooks/queries', () => ({ useHome: () => home, useRentals: () => rentals }));
 
 const cart = { items: [], add: vi.fn(), setQty: vi.fn(), remove: vi.fn() };
 vi.mock('@sepetakhq/storefront-kit/cart/CartProvider', () => ({ useCart: () => cart }));
@@ -17,12 +18,13 @@ const HomeRoute = (await import('./HomeRoute.jsx')).default;
 
 afterEach(cleanup);
 
-function setup(sections, brand = {}) {
+function setup(sections, brand = {}, rest = {}) {
   config.brand = { nav: [], heroImages: [], heroStats: [], sections: {}, ...brand };
   home.data = { sections };
+  rentals.data = { book_url: 'https://pesan.test/toko/sewa', items: rest.rentals ?? [] };
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[rest.at ?? '/']}>
         <HomeRoute />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -139,5 +141,62 @@ describe('HomeRoute', () => {
     expect(screen.getByRole('link', { name: 'Lihat lagi →' })).toBeTruthy();
     expect(screen.getByText('Kata mereka')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Kenalan' }).getAttribute('href')).toBe('/tentang');
+  });
+
+  describe('rentals', () => {
+    const CAMERA = {
+      name: 'Kamera Mirrorless',
+      image: 'https://cdn.test/cam_800.webp',
+      image_srcset: 'https://cdn.test/cam_400.webp 400w, https://cdn.test/cam_800.webp 800w',
+      image_width: 800,
+      image_height: 800,
+      from_price: 350000,
+      from_label: '12 jam',
+      book_url: 'https://pesan.test/toko/sewa?p=kamera',
+    };
+    const TENT = { name: 'Tenda', image: '', image_srcset: '', image_width: 0, image_height: 0, from_price: null, from_label: '', book_url: 'https://pesan.test/toko/sewa?p=tenda' };
+
+    it('draws nothing while there is nothing to book', () => {
+      const { container } = setup([HERO]);
+      expect(container.querySelector('#disewakan')).toBeNull();
+      expect(screen.queryByText('Disewakan')).toBeNull();
+    });
+
+    it('draws a card per item after the sections and before WhatsApp, with a link to the booking page', () => {
+      const { container } = setup([HERO], { whatsapp_url: 'https://wa.me/62' }, { rentals: [CAMERA, TENT] });
+      const section = container.querySelector('section#disewakan');
+      expect(section.nextElementSibling.textContent).toContain('Chat WhatsApp');
+      expect(section.querySelector('h2').textContent).toBe('Disewakan');
+      expect(section.textContent).toContain('Sewa mulai Rp 350.000 / 12 jam');
+      const img = section.querySelector('img');
+      expect(img.getAttribute('srcset')).toBe(CAMERA.image_srcset);
+      expect(img.getAttribute('width')).toBe('800');
+      expect(img.getAttribute('loading')).toBe('lazy');
+      const buttons = screen.getAllByRole('link', { name: 'Pilih tanggal sewa' });
+      expect(buttons.map((a) => a.getAttribute('href'))).toEqual([CAMERA.book_url, TENT.book_url]);
+      // No price, no line; the card adds nothing to the cart.
+      expect(section.textContent.match(/Sewa mulai/g)).toHaveLength(1);
+      expect(section.querySelector('button')).toBeNull();
+    });
+
+    it("uses the shop's words for the heading and the button", () => {
+      setup([HERO], { sections: { rentals_title: 'Sewa kamera', rental_button: 'Cek tanggal' } }, { rentals: [CAMERA] });
+      expect(screen.getByRole('heading', { name: 'Sewa kamera' })).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Cek tanggal' }).getAttribute('href')).toBe(CAMERA.book_url);
+    });
+
+    it('still shows under an empty home page', () => {
+      setup([], {}, { rentals: [CAMERA] });
+      expect(screen.getByText('Toko sedang disiapkan')).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Pilih tanggal sewa' })).toBeTruthy();
+    });
+
+    it('jumps to the section when the address asks for it', () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      setup([HERO], {}, { rentals: [CAMERA], at: '/#disewakan' });
+      expect(scroll).toHaveBeenCalled();
+      delete Element.prototype.scrollIntoView;
+    });
   });
 });

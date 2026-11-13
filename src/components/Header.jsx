@@ -4,14 +4,22 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
 import { useCart } from '@sepetakhq/storefront-kit/cart/CartProvider';
 import { useCartLines } from '@sepetakhq/storefront-kit/cart/useCartLines';
-import { useCategories } from '@sepetakhq/storefront-kit/hooks/queries';
+import { useCategories, useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
 import { fmt } from '@sepetakhq/storefront-kit/shared/format';
 
 import { BrandMark } from './BrandMark.jsx';
 import CategoryMenu from './CategoryMenu.jsx';
-import { freeShippingLine, sectionText } from '../lib/copy.js';
+import { RENTALS_ID, freeShippingLine, sectionText } from '../lib/copy.js';
 
 const WORDMARK = { primary: '#12251B', accent: '#1B7A43', size: 22 };
+
+/**
+ * The words for the link to the home page's rentals section, or '' while it
+ * has nothing to book (and the link is not drawn).
+ */
+function useRentalsLabel(sections) {
+  return useRentals().data?.items?.length > 0 ? sectionText(sections, 'rentals_title') : '';
+}
 
 /**
  * Two rows on a desktop: the mark, the search box and the cart; then the
@@ -22,6 +30,7 @@ export default function Header({ menuOpen, onToggleMenu, onNavigate }) {
   const { brand } = useConfig();
   const { count } = useCart();
   const { subtotal, isLoading } = useCartLines();
+  const rentals = useRentalsLabel(brand.sections);
 
   return (
     <header
@@ -119,6 +128,28 @@ export default function Header({ menuOpen, onToggleMenu, onNavigate }) {
                 {n.label}
               </NavLink>
             ))}
+            {rentals && (
+              // The label is the section's heading, up to 80 characters: one
+              // line here, cut short, so a long heading can't wrap the bar.
+              <Link
+                to={`/#${RENTALS_ID}`}
+                title={rentals}
+                className="hv-pink"
+                style={{
+                  color: 'var(--fm-text)',
+                  fontWeight: 600,
+                  fontSize: 14,
+                  padding: '4px 0',
+                  borderBottom: '2px solid transparent',
+                  maxWidth: 180,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {rentals}
+              </Link>
+            )}
           </nav>
           <PromoLink />
         </div>
@@ -210,6 +241,7 @@ export function MobileDrawer({ open, onClose }) {
   const { brand } = config;
   const sections = brand.sections;
   const ship = freeShippingLine(config);
+  const rentals = useRentalsLabel(sections);
   const { data } = useCategories();
   const cats = data ?? [];
 
@@ -244,6 +276,11 @@ export function MobileDrawer({ open, onClose }) {
             {n.label}
           </Link>
         ))}
+        {rentals && (
+          <Link to={`/#${RENTALS_ID}`} onClick={onClose}>
+            {rentals}
+          </Link>
+        )}
         <Link to="/katalog?sale=1" onClick={onClose}>
           ⚡ {sectionText(sections, 'promo_title')}
         </Link>
