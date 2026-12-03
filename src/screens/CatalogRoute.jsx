@@ -23,8 +23,8 @@ export default function CatalogRoute() {
   const sort = sortOrDefault(params.get('sort'));
   const sale = params.get('sale') === '1';
   const q = (params.get('q') ?? '').trim();
-  // A rent-only shop has no products: point at what it does have.
-  const rentalsLink = useRentals().data?.items?.length > 0 && !q;
+  // A rent-only shop has no products: its rentals are what the bare catalogue offers.
+  const rentalsLink = useRentals().data?.items?.length > 0 && cat === ALL && !sale && !q;
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = useCategories();
@@ -141,16 +141,15 @@ export default function CatalogRoute() {
                 title="Tidak ada produk yang cocok"
                 body={q ? `Tidak ada yang bernama “${q}”. Coba kata lain atau pilih kategori.` : 'Coba longgarkan filter atau pilih kategori lain.'}
                 action={
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                  rentalsLink ? (
+                    <Link to={`/#${RENTALS_ID}`} className="fm-btn fm-btn-primary">
+                      {sectionText(brand.sections, 'rentals_title')}
+                    </Link>
+                  ) : (
                     <button type="button" className="fm-btn fm-btn-primary" onClick={() => patch({ cat: null, q: null, sale: null })}>
                       Lihat semua produk
                     </button>
-                    {rentalsLink && (
-                      <Link to={`/#${RENTALS_ID}`} className="fm-btn fm-btn-ghost">
-                        {sectionText(brand.sections, 'rentals_title')}
-                      </Link>
-                    )}
-                  </div>
+                  )
                 }
               />
             ) : (
