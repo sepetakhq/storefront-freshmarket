@@ -26,6 +26,7 @@ const eyebrow = { fontSize: 11.5, fontWeight: 800, letterSpacing: '.14em', textT
  */
 export default function HomeRoute() {
   const { data, isPending, isError, error, refetch } = useHome();
+  const rentals = useRentals();
 
   if (isPending) return <HomeSkeleton />;
   if (isError) {
@@ -36,7 +37,19 @@ export default function HomeRoute() {
     );
   }
   const sections = data?.sections ?? [];
-  if (sections.length === 0) return <EmptyHome />;
+  if (sections.length === 0) {
+    // A rent-only shop: its rentals are the home page. Wait for them rather
+    // than flash "being set up" first.
+    if (rentals.isPending) return <HomeSkeleton />;
+    if (rentals.data?.items?.length) {
+      return (
+        <main>
+          <Rentals />
+        </main>
+      );
+    }
+    return <EmptyHome />;
+  }
 
   return (
     <main>
@@ -373,7 +386,6 @@ function EmptyHome() {
           }
         />
       </div>
-      <Rentals />
     </div>
   );
 }

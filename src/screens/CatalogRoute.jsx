@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { useConfig } from '@sepetakhq/storefront-kit/config/ConfigProvider';
-import { useCategories, useProducts } from '@sepetakhq/storefront-kit/hooks/queries';
+import { useCategories, useProducts, useRentals } from '@sepetakhq/storefront-kit/hooks/queries';
 
 import ProductCard from '../components/ProductCard.jsx';
 import { EmptyState, ErrorState, InlineError, ProductGridSkeleton } from '../ui/states.jsx';
-import { SORTS, applySaleFilter, catalogTitle, filterChips, sectionText, sortOrDefault } from '../lib/copy.js';
+import { RENTALS_ID, SORTS, applySaleFilter, catalogTitle, filterChips, sectionText, sortOrDefault } from '../lib/copy.js';
 
 const ALL = 'Semua';
 
@@ -23,6 +23,8 @@ export default function CatalogRoute() {
   const sort = sortOrDefault(params.get('sort'));
   const sale = params.get('sale') === '1';
   const q = (params.get('q') ?? '').trim();
+  // A rent-only shop has no products: point at what it does have.
+  const rentalsLink = useRentals().data?.items?.length > 0 && !q;
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const categories = useCategories();
@@ -139,9 +141,16 @@ export default function CatalogRoute() {
                 title="Tidak ada produk yang cocok"
                 body={q ? `Tidak ada yang bernama “${q}”. Coba kata lain atau pilih kategori.` : 'Coba longgarkan filter atau pilih kategori lain.'}
                 action={
-                  <button type="button" className="fm-btn fm-btn-primary" onClick={() => patch({ cat: null, q: null, sale: null })}>
-                    Lihat semua produk
-                  </button>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
+                    <button type="button" className="fm-btn fm-btn-primary" onClick={() => patch({ cat: null, q: null, sale: null })}>
+                      Lihat semua produk
+                    </button>
+                    {rentalsLink && (
+                      <Link to={`/#${RENTALS_ID}`} className="fm-btn fm-btn-ghost">
+                        {sectionText(brand.sections, 'rentals_title')}
+                      </Link>
+                    )}
+                  </div>
                 }
               />
             ) : (
