@@ -139,7 +139,7 @@ export default function CatalogRoute() {
             ) : items.length === 0 ? (
               <EmptyState
                 title="Tidak ada produk yang cocok"
-                body={q ? `Tidak ada yang bernama “${q}”. Coba kata lain atau pilih kategori.` : 'Coba longgarkan filter atau pilih kategori lain.'}
+                body={q ? `Tidak ada yang bernama “${q}”. Coba kata lain atau pilih kategori.` : rentalsLink ? null : 'Coba longgarkan filter atau pilih kategori lain.'}
                 action={
                   rentalsLink ? (
                     <Link to={`/#${RENTALS_ID}`} className="fm-btn fm-btn-primary">
