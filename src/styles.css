@@ -27,6 +27,7 @@
   --sp-muted: var(--fm-muted);
   --sp-line: var(--fm-line);
   --sp-paper: var(--fm-surface);
+  --sp-page: var(--fm-paper);
   --sp-soft: var(--fm-paper);
   --sp-danger: var(--fm-clay);
   --sp-radius: var(--fm-radius);
