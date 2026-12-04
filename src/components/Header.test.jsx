@@ -39,13 +39,13 @@ describe('Header rentals link', () => {
     expect(screen.queryByRole('link', { name: 'Disewakan' })).toBeNull();
   });
 
-  it("jumps to the home page's section from the nav and the drawer, in the shop's words", () => {
+  it("opens the booking page from the nav and the drawer, in the shop's words", () => {
     const onClose = vi.fn();
     setup({ items: ITEMS, onClose });
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
-    expect(within(nav).getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/#disewakan');
+    expect(within(nav).getByRole('link', { name: 'Disewakan' }).getAttribute('href')).toBe('/sewa');
     const drawer = within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Disewakan' });
-    expect(drawer.getAttribute('href')).toBe('/#disewakan');
+    expect(drawer.getAttribute('href')).toBe('/sewa');
     // Already home, only the hash changes: the drawer still closes.
     fireEvent.click(drawer);
     expect(onClose).toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('Header rentals link', () => {
     setup({ items: ITEMS, sections: { rentals_title: long } });
 
     const nav = screen.getByRole('navigation', { name: 'Navigasi utama' });
-    const link = nav.querySelector('a[href="/#disewakan"]');
+    const link = nav.querySelector('a[href="/sewa"]');
     expect(link.textContent).toBe(long);
     expect(link.getAttribute('title')).toBe(long);
     expect(link.style.whiteSpace).toBe('nowrap');

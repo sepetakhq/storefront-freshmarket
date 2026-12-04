@@ -322,8 +322,8 @@ function WhatsAppCta() {
 
 /**
  * The shop's rental items, after the merchant's sections, on the product
- * card's frame. Each button is a plain link to the shop's booking page, on
- * another host: no cart, no price logic. Nothing at all while there is
+ * card's frame. Each button opens /sewa, the booking page: no
+ * cart, no price logic. Nothing at all while there is
  * nothing to book.
  */
 export function Rentals() {
@@ -359,9 +359,9 @@ export function Rentals() {
               {rentalLine(it) && <div style={{ marginTop: 8, fontSize: 14, fontWeight: 800, color: 'var(--fm-ink)' }}>{rentalLine(it)}</div>}
             </div>
             <div style={{ padding: '12px 14px 14px', marginTop: 'auto' }}>
-              <a href={it.book_url} className="fm-btn fm-btn-ghost" style={{ width: '100%', padding: '11px 12px', fontSize: 12.5, textAlign: 'center' }}>
+              <BookLink href={it.book_url} className="fm-btn fm-btn-ghost" style={{ width: '100%', padding: '11px 12px', fontSize: 12.5, textAlign: 'center' }}>
                 {button}
-              </a>
+              </BookLink>
             </div>
           </article>
         ))}
@@ -404,3 +404,7 @@ function HomeSkeleton() {
   );
 }
 
+/** The server sends `/sewa?p=…`; an absolute address (an older API) leaves the site. */
+function BookLink({ href, ...rest }) {
+  return href?.startsWith('/') ? <Link to={href} {...rest} /> : <a href={href} {...rest} />;
+}

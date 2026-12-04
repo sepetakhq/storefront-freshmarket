@@ -9,7 +9,7 @@ import { fmt } from '@sepetakhq/storefront-kit/shared/format';
 
 import { BrandMark } from './BrandMark.jsx';
 import CategoryMenu from './CategoryMenu.jsx';
-import { RENTALS_ID, freeShippingLine, sectionText } from '../lib/copy.js';
+import { freeShippingLine, sectionText } from '../lib/copy.js';
 
 const WORDMARK = { primary: '#12251B', accent: '#1B7A43', size: 22 };
 
@@ -132,7 +132,7 @@ export default function Header({ menuOpen, onToggleMenu, onNavigate }) {
               // The label is the section's heading, up to 80 characters: one
               // line here, cut short, so a long heading can't wrap the bar.
               <Link
-                to={`/#${RENTALS_ID}`}
+                to="/sewa"
                 title={rentals}
                 className="hv-pink"
                 style={{
@@ -277,7 +277,7 @@ export function MobileDrawer({ open, onClose }) {
           </Link>
         ))}
         {rentals && (
-          <Link to={`/#${RENTALS_ID}`} onClick={onClose}>
+          <Link to="/sewa" onClick={onClose}>
             {rentals}
           </Link>
         )}

@@ -6,7 +6,7 @@ import { useCategories, useProducts, useRentals } from '@sepetakhq/storefront-ki
 
 import ProductCard from '../components/ProductCard.jsx';
 import { EmptyState, ErrorState, InlineError, ProductGridSkeleton } from '../ui/states.jsx';
-import { RENTALS_ID, SORTS, applySaleFilter, catalogTitle, filterChips, sectionText, sortOrDefault } from '../lib/copy.js';
+import { SORTS, applySaleFilter, catalogTitle, filterChips, sectionText, sortOrDefault } from '../lib/copy.js';
 
 const ALL = 'Semua';
 
@@ -142,7 +142,7 @@ export default function CatalogRoute() {
                 body={q ? `Tidak ada yang bernama “${q}”. Coba kata lain atau pilih kategori.` : rentalsLink ? null : 'Coba longgarkan filter atau pilih kategori lain.'}
                 action={
                   rentalsLink ? (
-                    <Link to={`/#${RENTALS_ID}`} className="fm-btn fm-btn-primary">
+                    <Link to="/sewa" className="fm-btn fm-btn-primary">
                       {sectionText(brand.sections, 'rentals_title')}
                     </Link>
                   ) : (

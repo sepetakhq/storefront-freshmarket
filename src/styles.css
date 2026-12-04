@@ -19,6 +19,20 @@
   --fm-bar-h: 64px;
 }
 
+/* The kit's booking screen on /sewa paints with these. */
+:root {
+  --sp-accent: var(--fm-green);
+  --sp-on-accent: #FFFFFF;
+  --sp-ink: var(--fm-text);
+  --sp-muted: var(--fm-muted);
+  --sp-line: var(--fm-line);
+  --sp-paper: var(--fm-surface);
+  --sp-soft: var(--fm-paper);
+  --sp-danger: var(--fm-clay);
+  --sp-radius: var(--fm-radius);
+  --sp-z: 20;
+}
+
 html, body {
   margin: 0;
   padding: 0;
