@@ -131,24 +131,24 @@ export default function Header({ menuOpen, onToggleMenu, onNavigate }) {
             {rentals && (
               // The label is the section's heading, up to 80 characters: one
               // line here, cut short, so a long heading can't wrap the bar.
-              <Link
+              <NavLink
                 to="/sewa"
                 title={rentals}
                 className="hv-pink"
-                style={{
-                  color: 'var(--fm-text)',
-                  fontWeight: 600,
+                style={({ isActive }) => ({
+                  color: isActive ? 'var(--fm-green)' : 'var(--fm-text)',
+                  fontWeight: isActive ? 800 : 600,
                   fontSize: 14,
                   padding: '4px 0',
-                  borderBottom: '2px solid transparent',
+                  borderBottom: `2px solid ${isActive ? 'var(--fm-green)' : 'transparent'}`,
                   maxWidth: 180,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
-                }}
+                })}
               >
                 {rentals}
-              </Link>
+              </NavLink>
             )}
           </nav>
           <PromoLink />
@@ -277,9 +277,9 @@ export function MobileDrawer({ open, onClose }) {
           </Link>
         ))}
         {rentals && (
-          <Link to="/sewa" onClick={onClose}>
+          <NavLink to="/sewa" onClick={onClose}>
             {rentals}
-          </Link>
+          </NavLink>
         )}
         <Link to="/katalog?sale=1" onClick={onClose}>
           ⚡ {sectionText(sections, 'promo_title')}

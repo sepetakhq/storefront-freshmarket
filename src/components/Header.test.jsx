@@ -18,12 +18,12 @@ afterEach(cleanup);
 
 const ITEMS = [{ name: 'Kamera', book_url: 'https://pesan.test/toko/sewa?p=kamera' }];
 
-function setup({ items, sections = {}, onClose = () => {} } = {}) {
+function setup({ items, sections = {}, onClose = () => {}, at = '/' } = {}) {
   config.brand = { nav: [{ path: '/katalog', label: 'Belanja' }], sections, wordmark_primary: 'Toko', wordmark_accent: 'Contoh' };
   config.copy = (s) => s;
   rentals.data = items && { book_url: 'https://pesan.test/toko/sewa', items };
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[at]}>
       <Header menuOpen={false} onToggleMenu={() => {}} onNavigate={() => {}} />
       <MobileDrawer open onClose={onClose} />
     </MemoryRouter>,
@@ -31,6 +31,15 @@ function setup({ items, sections = {}, onClose = () => {} } = {}) {
 }
 
 describe('Header rentals link', () => {
+  it('marks itself as the current page on /sewa, in the nav and the drawer', () => {
+    setup({ items: ITEMS, at: '/sewa' });
+    const nav = within(screen.getByRole('navigation', { name: 'Navigasi utama' })).getByRole('link', { name: 'Disewakan' });
+    expect(nav.getAttribute('aria-current')).toBe('page');
+    expect(nav.style.color).toBe('var(--fm-green)');
+    const drawer = within(screen.getByRole('dialog', { name: 'Menu' })).getByRole('link', { name: 'Disewakan' });
+    expect(drawer.getAttribute('aria-current')).toBe('page');
+  });
+
   it('is absent while nothing is for rent, or the list has not loaded', () => {
     setup({ items: [] });
     expect(screen.queryByRole('link', { name: 'Disewakan' })).toBeNull();
