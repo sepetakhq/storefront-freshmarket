@@ -328,7 +328,10 @@ function WhatsAppCta() {
  */
 export function Rentals() {
   const { brand } = useConfig();
-  const items = useRentals().data?.items ?? [];
+  const { data } = useRentals();
+  const items = data?.items ?? [];
+  // The cards are a few of them; the booking page lists the rest.
+  const more = typeof data?.total === 'number' && data.total > items.length;
   const ref = useRef(null);
   const { hash } = useLocation();
   // The header's link can arrive before this section has data; jump once it does.
@@ -340,7 +343,14 @@ export function Rentals() {
   const button = sectionText(brand.sections, 'rental_button');
   return (
     <section id={RENTALS_ID} ref={ref} style={{ ...wrap, padding: '40px 20px 0', scrollMarginTop: 130 }}>
-      <h2 style={h2}>{sectionText(brand.sections, 'rentals_title')}</h2>
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+        <h2 style={h2}>{sectionText(brand.sections, 'rentals_title')}</h2>
+        {more && (
+          <BookLink href={data.book_url} className="hv-pink" style={{ fontWeight: 700, fontSize: 13.5 }}>
+            {sectionText(brand.sections, 'rentals_see_all')} →
+          </BookLink>
+        )}
+      </div>
       <div className="product-grid" style={{ marginTop: 16 }}>
         {items.map((it) => (
           <article key={it.book_url} className="fm-card">
